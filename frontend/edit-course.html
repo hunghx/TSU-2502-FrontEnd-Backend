@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Cập nhật khóa học</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f9f9f9;
+    }
+    h1 {
+      color: #444;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 600px;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>✏️ Cập nhật khóa học</h1>
+  <form>
+    <label for="courseId">Mã khóa học</label>
+    <input type="text" id="id" name="id" value="1" readonly>
+
+    <label for="title">Tiêu đề khóa học</label>
+    <input type="text" id="title" name="title" value="Lập trình Java cơ bản">
+
+    <label for="description">Mô tả</label>
+    <textarea id="description" name="description">Khóa học dành cho người mới bắt đầu học Java.</textarea>
+
+    <label for="price">Giá (VNĐ)</label>
+    <input type="number" id="price" name="price" value="1200000">
+
+    <label for="duration">Thời lượng (giờ)</label>
+    <input type="number" id="duration" name="duration" value="40">
+
+    <button type="button" id="update-btn">Cập nhật</button>
+  </form>
+
+  <script>
+
+    // lấy id từ đường dẫn
+    const href = window.location.href; // edit-course.html?id=1 
+    const id = href.split("?id=")[1];
+    // call api để lấy thông tin cần sửa 
+    fetch("http://localhost:8080/api/courses/" + id)
+    .then(res => res.json())
+    .then(res => {
+        console.log("Khóa học cần sửa:", res.data);
+        // đổ thông tin cần sửa ra giao diện 
+        document.getElementById("id").value = res.data.id;
+        document.getElementById("title").value = res.data.title;
+        document.getElementById("description").value = res.data.description;
+        document.getElementById("price").value = res.data.price;
+        document.getElementById("duration").value = res.data.duration;
+    })
+    .catch(err => {
+        console.log("Lỗi khi call api lấy thông tin khóa học cần sửa", err);
+    })
+
+
+
+
+     document.getElementById("update-btn").addEventListener("click", function(){
+        // lấy các giá trị từ ô input và call api thêm mới
+        let id = document.getElementById("id").value;
+        let title = document.getElementById("title").value;
+        let description = document.getElementById("description").value;
+        let price = document.getElementById("price").value;
+        let duration = document.getElementById("duration").value;
+        let course = {
+            title,description,price,duration // CourseAddDto
+        }
+
+        // call api cập nhật 
+        fetch("http://localhost:8080/api/courses/"+id,{
+            method : "PUT",
+            headers : {
+                "Content-Type" : "application/json"
+            },
+            body : JSON.stringify(course) // => chuyển thành JSON để gửi trong phần body
+        })
+        .then(response => response.json())
+        .then(res => {
+            console.log("cập nhật thành công",res);
+            // quay về trang danh sách khóa học
+            location.href = "index.html";
+        })
+        .catch(err => {
+            console.log("Lỗi khi thêm mới",err);
+        })
+    })
+  </script>
+</body>
+</html>

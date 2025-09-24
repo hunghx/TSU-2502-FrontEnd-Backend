@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thêm mới khóa học</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f0f0f0;
+    }
+    h1 {
+      color: #333;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 600px;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>➕ Thêm mới khóa học</h1>
+  <form>
+    <label for="title">Tiêu đề khóa học</label>
+    <input type="text" id="title" name="title">
+
+    <label for="description">Mô tả</label>
+    <textarea id="description" name="description"></textarea>
+
+    <label for="price">Giá (VNĐ)</label>
+    <input type="number" id="price" name="price">
+
+    <label for="duration">Thời lượng (giờ)</label>
+    <input type="number" id="duration" name="duration">
+
+
+    <button id="add-btn">Lưu khóa học</button>
+  </form>
+
+  <script>
+    // lắng nghe người dùng gửi form bằng cách ấn vào nút button 
+    document.getElementById("add-btn").addEventListener("click", function(){
+        // lấy các giá trị từ ô input và call api thêm mới
+        let title = document.getElementById("title").value;
+        let description = document.getElementById("description").value;
+        let price = document.getElementById("price").value;
+        let duration = document.getElementById("duration").value;
+        let course = {
+            title,description,price,duration // CourseAddDto
+        }
+
+        // call api thêm mới 
+        fetch("http://localhost:8080/api/courses",{
+            method : "POST",
+            headers : {
+                "Content-Type" : "application/json"
+            },
+            body : JSON.stringify(course) // => chuyển thành JSON để gửi trong phần body
+        })
+        .then(response => response.json())
+        .then(res => {
+            console.log("Thêm mới thành công",res);
+            // quay về trang danh sách khóa học
+            location.href = "index.html";
+        })
+        .catch(err => {
+            console.log("Lỗi khi thêm mới",err);
+        })
+    })
+  </script>
+</body>
+</html>
